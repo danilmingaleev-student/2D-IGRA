@@ -9,12 +9,13 @@ struct Monster {
     int hp, maxHp;
     int damage;
     bool alive;
+    std::string name = "Монстр";
 };
 
 struct Reward {
     int x, y;
     std::string name;
-    std::string itemType; // "mask", "coat", "amulet", "crown"
+    std::string itemType; // "mask", "coat", "amulet", "relic"
     bool collected;
 };
 
@@ -28,9 +29,15 @@ struct Player {
     int healPower = 35;
     RoomID currentRoom = HUB;
 
-    // Инвентарь
-    bool hasGasMask = false;
-    bool hasCoat = false;
-    bool hasFireAmulet = false;
+    // Реликвии для снятия печати
+    bool hasGasMask = false;     // Руины
+    bool hasCoat = false;        // Топи
+    bool hasFireAmulet = false;  // Лед
+    bool hasDragonRelic = false; // Огонь
     bool hasWon = false;
+
+    // Проверка, собраны ли все 4 реликвии
+    bool hasAllRelics() const {
+        return hasGasMask && hasCoat && hasFireAmulet && hasDragonRelic;
+    }
 };
