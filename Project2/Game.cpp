@@ -9,43 +9,55 @@ using namespace std;
 Game::Game() : isRunning(true) {
     rooms.resize(5);
     initWorld();
-    logMsg = "Добро пожаловать! Соберите 4 реликвии, чтобы снять печать с Босса!";
+    logMsg = "Добро пожаловать! Зачищайте комнаты, прокачивайте героя и сломайте печать!";
 }
 
 void Game::initWorld() {
-    // 0. Хаб: на позиции (6, 1) находится Главный Босс (200 HP, 24 урона)
+    // 0. Хаб: Главный Босс
     rooms[HUB] = {
         "Главный Зал (Хаб)", "Нет", "", 0,
-        { {6, 1, 200, 200, 24, true, "Древний Архидемон"} },
+        { {6, 1, 220, 220, 20, true, "Древний Архидемон"} },
         { -1, -1, "", "", true }
     };
 
-    // 1. Руины (Запад) -> Противогаз
+    // 1. Руины (Запад) - Разминка
     rooms[RUINS] = {
         "Древние Руины", "Нет дебаффа", "", 0,
-        { {3, 2, 40, 40, 8, true, "Скелет"}, {5, 2, 45, 45, 10, true, "Скелет-воин"} },
-        { 4, 3, "Противогаз", "mask", false }
+        {
+            {2, 1, 30, 30, 6, true, "Хрупкий Скелет"},
+            {5, 3, 50, 50, 7, true, "Бронированный Зомби"}
+        },
+        { 4, 2, "Противогаз", "mask", false }
     };
 
-    // 2. Болота (Юг) -> Шуба
+    // 2. Болота (Юг) - Яд
     rooms[SWAMP] = {
-        "Ядовитые Топи", "Ядовитый газ (-5 HP/шаг)", "mask", 5,
-        { {3, 2, 55, 55, 12, true, "Топейник"}, {5, 2, 60, 60, 14, true, "Болотная тварь"} },
-        { 4, 3, "Теплая Шуба", "coat", false }
+        "Ядовитые Топи", "Ядовитый газ (-4 HP/шаг)", "mask", 4,
+        {
+            {3, 1, 50, 50, 9, true, "Ядовитый Слизень"},
+            {6, 2, 65, 65, 11, true, "Болотная Кикимора"}
+        },
+        { 2, 3, "Теплая Шуба", "coat", false }
     };
 
-    // 3. Лед (Север) -> Огненный Амулет
+    // 3. Лед (Север) - Мороз
     rooms[ICE] = {
-        "Ледяной Пик", "Лютый мороз (-10 HP/шаг)", "coat", 10,
-        { {3, 2, 70, 70, 16, true, "Ледяной голем"}, {5, 2, 75, 75, 18, true, "Снежный призрак"} },
+        "Ледяной Пик", "Лютый мороз (-7 HP/шаг)", "coat", 7,
+        {
+            {2, 3, 70, 70, 13, true, "Морозный Волк"},
+            {5, 1, 95, 95, 14, true, "Ледяной Голем"}
+        },
         { 4, 3, "Огненный Амулет", "amulet", false }
     };
 
-    // 4. Огонь (Восток) -> Сердце Дракона (4-я реликвия)
+    // 4. Огонь (Восток) - Пламя
     rooms[FIRE] = {
-        "Печь Дракона", "Адское пламя (-15 HP/шаг)", "amulet", 15,
-        { {3, 2, 90, 90, 20, true, "Огненный элементаль"}, {5, 2, 100, 100, 22, true, "Магматический страж"} },
-        { 4, 3, "Сердце Дракона", "relic", false }
+        "Печь Дракона", "Адское пламя (-10 HP/шаг)", "amulet", 10,
+        {
+            {3, 3, 85, 85, 16, true, "Адский Бес"},
+            {6, 1, 120, 120, 18, true, "Лавовый Цербер"}
+        },
+        { 2, 2, "Сердце Дракона", "relic", false }
     };
 }
 
@@ -59,7 +71,7 @@ bool Game::hasLivingMonsters(RoomID rId) const {
 void Game::startBattle(Monster& m) {
     system("cls");
     cout << "\n========================================\n";
-    cout << "       НАЧАЛСЯ БОЙ: " << m.name << "!\n";
+    cout << "       БОЙ С: " << m.name << "!\n";
     cout << "========================================\n\n";
 
     while (player.hp > 0 && m.hp > 0) {
@@ -68,37 +80,37 @@ void Game::startBattle(Monster& m) {
         cout << m.name << " HP: " << m.hp << "/" << m.maxHp << "\n";
         cout << "----------------------------------------\n";
         cout << "[1] Атаковать (Урон: " << player.damage << ")\n";
-        cout << "[2] Полечиться (+ " << player.healPower << " HP)\n";
-        cout << "Ваш выбор: ";
+        cout << "[2] Выпить зелье (+ " << player.healPower << " HP)\n";
+        cout << "Действие: ";
 
         char choice = _getch();
         cout << choice << "\n";
 
         if (choice == '1') {
             m.hp -= player.damage;
-            cout << "\n>> Вы нанесли " << player.damage << " урона врагу!\n";
+            cout << "\n>> Вы нанесли " << player.damage << " урона!\n";
         }
         else if (choice == '2') {
             if (player.heals > 0) {
                 player.hp = min(player.maxHp, player.hp + player.healPower);
                 player.heals--;
-                cout << "\n>> Вы выпили зелье! Здоровье восстановлено.\n";
+                cout << "\n>> Здоровье восстановлено зельем!\n";
             }
             else {
                 cout << "\n>> Зелья закончились!\n";
             }
         }
         else {
-            cout << "\n>> Промах по кнопке! Ход пропущен.\n";
+            cout << "\n>> Промах мимо кнопки! Ход потерян.\n";
         }
 
         if (m.hp > 0) {
             player.hp -= m.damage;
-            cout << ">> " << m.name << " атакует вас на " << m.damage << " урона!\n";
+            cout << ">> " << m.name << " бьет в ответ на " << m.damage << " урона!\n";
         }
 
         cout << "\n----------------------------------------\n";
-        Sleep(800);
+        Sleep(700);
     }
 
     if (player.hp <= 0) {
@@ -108,7 +120,7 @@ void Game::startBattle(Monster& m) {
     else {
         m.alive = false;
         cout << "\n[+] " << m.name << " ПОВЕРЖЕН!\n";
-        Sleep(1500);
+        Sleep(1200);
     }
 }
 
@@ -118,8 +130,9 @@ void Game::renderScreen() const {
 
     cout << "Локация: " << cur.name << "\n";
     cout << "Дебафф:  " << cur.debuffName << "\n";
-    cout << "HP: " << player.hp << "/" << player.maxHp
-        << " | Зелья: " << player.heals << " шт.\n";
+    cout << "Герой:   HP " << player.hp << "/" << player.maxHp
+        << " | Урон: " << player.damage
+        << " | Зелья: " << player.heals << " (+ " << player.healPower << " HP)\n";
     cout << "Реликвии: ";
     if (player.hasGasMask) cout << "[Маска] ";
     if (player.hasCoat) cout << "[Шуба] ";
@@ -161,12 +174,12 @@ void Game::renderScreen() const {
                 continue;
             }
 
-            // Отрисовка монстров или Босса
+            // Отрисовка монстров/Босса
             if (player.currentRoom == HUB) {
                 const auto& boss = cur.monsters[0];
                 if (boss.alive && boss.x == x && boss.y == y) {
-                    if (player.hasAllRelics()) cout << "B"; // Босс пробужден
-                    else cout << "X";                     // Печать
+                    if (player.hasAllRelics()) cout << "B";
+                    else cout << "X";
                     continue;
                 }
             }
@@ -192,10 +205,10 @@ void Game::renderScreen() const {
         cout << "\n";
     }
 
-    cout << "\n[WASD / Стрелки] - Ходить | [Q] - Выход\n";
+    cout << "\n[WASD / Стрелки] - Двигаться | [Q] - Выход\n";
     if (player.currentRoom == HUB) {
-        if (!player.hasAllRelics()) cout << "(X - Запечатанный Босс. Соберите 4 реликвии)\n";
-        else cout << "(B - БОСС ПРОБУДИЛСЯ! СРАЗИТЕСЬ С НИМ!)\n";
+        if (!player.hasAllRelics()) cout << "(X - Запечатанный Босс. Очистите все 4 комнаты)\n";
+        else cout << "(B - БОСС ПРОБУЖДЕН! СРАЗИТЕСЬ С НИМ!)\n";
     }
     if (!logMsg.empty()) {
         cout << ">>> " << logMsg << "\n";
@@ -221,24 +234,22 @@ bool Game::tryChangeRoom(int nextX, int nextY) {
 void Game::checkInteractions() {
     Room& cur = rooms[player.currentRoom];
 
-    // Взаимодействие в Хабе (Босс / Печать)
+    // Босс в Хабе
     if (player.currentRoom == HUB) {
         auto& boss = cur.monsters[0];
         if (boss.alive && boss.x == player.x && boss.y == player.y) {
             if (player.hasAllRelics()) {
                 startBattle(boss);
-                if (!boss.alive) {
-                    player.hasWon = true; // Финальная победа
-                }
+                if (!boss.alive) player.hasWon = true;
             }
             else {
-                logMsg = "Печать нерушима! Соберите реликвии во всех 4 порталах!";
+                logMsg = "Печать нерушима! Соберите реликвии во всех 4 комнатах!";
             }
         }
         return;
     }
 
-    // Взаимодействие с монстрами в других комнатах
+    // Монстры
     for (auto& m : cur.monsters) {
         if (m.alive && m.x == player.x && m.y == player.y) {
             startBattle(m);
@@ -248,30 +259,43 @@ void Game::checkInteractions() {
 
     if (player.hp <= 0) return;
 
-    // Взятие награды
+    // Сбор награды + ПРОКАЧКА ГЕРОЯ
     if (!cur.reward.collected && cur.reward.x == player.x && cur.reward.y == player.y) {
         if (hasLivingMonsters(player.currentRoom)) {
-            logMsg = "Сначала победите всех монстров (m) в этой комнате!";
+            logMsg = "Награда под стражей! Победите всех монстров (m) в этой комнате!";
         }
         else {
             cur.reward.collected = true;
-            player.heals += 1; // +1 зелье за каждую награду!
+            player.heals += 1; // Всегда +1 зелье
 
             if (cur.reward.itemType == "mask") {
                 player.hasGasMask = true;
-                logMsg = "Получен [Противогаз] и +1 Зелье! Ядовитые топи теперь безопасны!";
+                player.maxHp += 15;
+                player.damage += 5;
+                player.hp = player.maxHp; // Полное исцеление
+                logMsg = "[Противогаз] взят! Прокачка: +15 Макс.HP, +5 Урон, +1 Зелье! HP восстановлено!";
             }
             else if (cur.reward.itemType == "coat") {
                 player.hasCoat = true;
-                logMsg = "Получена [Теплая Шуба] и +1 Зелье! Мороз вам больше не страшен!";
+                player.maxHp += 20;
+                player.damage += 7;
+                player.hp = player.maxHp;
+                logMsg = "[Теплая Шуба] взята! Прокачка: +20 Макс.HP, +7 Урон, +1 Зелье! HP восстановлено!";
             }
             else if (cur.reward.itemType == "amulet") {
                 player.hasFireAmulet = true;
-                logMsg = "Получен [Огненный Амулет] и +1 Зелье! Жар дракона не обжигает!";
+                player.maxHp += 25;
+                player.damage += 8;
+                player.hp = player.maxHp;
+                logMsg = "[Огненный Амулет] взят! Прокачка: +25 Макс.HP, +8 Урон, +1 Зелье! HP восстановлено!";
             }
             else if (cur.reward.itemType == "relic") {
                 player.hasDragonRelic = true;
-                logMsg = "Получено [Сердце Дракона] и +1 Зелье! Печать в Хабе сломлена!";
+                player.maxHp += 30;
+                player.damage += 10;
+                player.healPower += 10; // Зелья лечат еще сильнее
+                player.hp = player.maxHp;
+                logMsg = "[Сердце Дракона] взято! +30 Макс.HP, +10 Урон, +10 Сила зелий! Печать Хаба сломлена!";
             }
         }
     }
@@ -288,7 +312,7 @@ void Game::applyDebuffs() {
         if (!isProtected) {
             player.hp -= cur.debuffDamage;
             if (!logMsg.empty()) logMsg += " | ";
-            logMsg += "Дебафф отнял " + to_string(cur.debuffDamage) + " HP!";
+            logMsg += "Дебафф нанес " + to_string(cur.debuffDamage) + " урона!";
         }
     }
 }
@@ -339,7 +363,7 @@ void Game::run() {
     system("cls");
     if (player.hasWon) {
         cout << "\n=================================================================\n";
-        cout << "  ПОБЕДА! ВЫ ПОВЕРГЛИ АРХИДЕМОНА И СПАСЛИ ПОДЗЕМЕЛЬЕ!          \n";
+        cout << "  ВЕЛИКАЯ ПОБЕДА! ВЫ ОДОЛЕЛИ АРХИДЕМОНА И ПРОШЛИ ВСЮ ИГРУ!      \n";
         cout << "=================================================================\n";
     }
     else {
