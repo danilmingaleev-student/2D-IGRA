@@ -103,7 +103,9 @@ void Game::checkInteractions() {
 }
 
 void Game::applyDebuffs() {}
-
+// ==========================================
+// Боевая система: пошаговый бой и урон врагов
+// ==========================================
 void Game::processInput() {
     int key = _getch();
     int nextX = player.x, nextY = player.y;
