@@ -33,7 +33,9 @@ void Game::startBattle(Monster& m) {
     m.alive = false;
     logMsg = "[Авто-бой Alpha] Монстр убит! Потеряно HP: " + to_string(m.damage);
 }
-
+// ==========================================
+// Отрисовка карты, 5 локаций и дебаффы зон
+// ==========================================
 void Game::renderScreen() const {
     system("cls");
     const Room& cur = rooms[player.currentRoom];
