@@ -19,7 +19,9 @@ void Game::initWorld() {
     rooms[ICE] = { "Ледник", "Холод", "coat", 10, { {4, 2, 50, 50, 10, true} }, { 4, 3, "Амулет", "amulet", false } };
     rooms[FIRE] = { "Вулкан", "Огонь", "amulet", 15, { {4, 2, 60, 60, 10, true} }, { 4, 3, "Корона", "crown", false } };
 }
-
+// ==========================================
+// Финальный босс Архидемон, печать и баланс статов
+// ==========================================
 bool Game::hasLivingMonsters(RoomID rId) const {
     for (const auto& m : rooms[rId].monsters) {
         if (m.alive) return true;
