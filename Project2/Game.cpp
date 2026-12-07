@@ -1,9 +1,47 @@
 #include "Game.h"
 #include <iostream>
-#include <conio.h>
-#include <windows.h>
 #include <algorithm>
 #include <cstdlib>
+#include <thread>  // Для универсальной паузы (сна)
+#include <chrono>  // Для времени
+
+#ifdef _WIN32
+#include <conio.h>
+#include <windows.h>
+#else
+// Для Linux делаем свой аналог _getch() без сторонних программ
+#include <termios.h>
+#include <unistd.h>
+int linux_getch() {
+    struct termios oldt, newt;
+    int ch;
+    tcgetattr(STDIN_FILENO, &oldt);
+    newt = oldt;
+    newt.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(STDIN_FILENO, TCSANOW, &newt);
+    ch = getchar();
+    tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
+    return ch;
+}
+#define _getch linux_getch
+#endif
+
+using namespace std;
+
+// Универсальная очистка экрана
+void clearScreen() {
+#ifdef _WIN32
+    clearScreen();
+#else
+    // В Linux очищаем экран через escape-последовательность (быстро и без лагов)
+    cout << "\033[2J\033[1;1H";
+#endif
+}
+
+// Универсальная пауза
+void sleepMs(int ms) {
+    this_thread::sleep_for(chrono::milliseconds(ms));
+}
 
 using namespace std;
 
@@ -79,7 +117,7 @@ bool Game::hasLivingMonsters(RoomID rId) const {
 }
 
 void Game::startBattle(Monster& m) {
-    system("cls");
+    clearScreen();
     cout << "\n============================================\n";
     cout << "   БОЙ: " << m.name << "\n";
     cout << "============================================\n\n";
@@ -153,7 +191,7 @@ void Game::startBattle(Monster& m) {
         }
 
         cout << "\n--------------------------------------------\n";
-        Sleep(750);
+        sleepMs(750);
     }
 
     if (player.hp <= 0) {
@@ -167,7 +205,7 @@ void Game::startBattle(Monster& m) {
 }
 
 void Game::renderScreen() const {
-    system("cls");
+    clearScreen();
     const Room& cur = rooms[player.currentRoom];
 
     cout << "Локация: " << cur.name << " | Дебафф: " << cur.debuffName << "\n";
@@ -368,15 +406,17 @@ void Game::processInput() {
         else if (arrow == 80) { nextY++; moved = true; }
         else if (arrow == 75) { nextX--; moved = true; }
         else if (arrow == 77) { nextX++; moved = true; }
-    } else {
+    }
+    else {
         if (key == 'w' || key == 'W' || key == (unsigned char)'ц' || key == (unsigned char)'Ц') { nextY--; moved = true; }
         else if (key == 's' || key == 'S' || key == (unsigned char)'ы' || key == (unsigned char)'Ы') { nextY++; moved = true; }
         else if (key == 'a' || key == 'A' || key == (unsigned char)'ф' || key == (unsigned char)'Ф') { nextX--; moved = true; }
-        else if (key == 'd' || key == 'D' || key == (unsigned char)'в' || key == (unsigned char)'В') { nextX--; moved = true; }
+        else if (key == 'd' || key == 'D' || key == (unsigned char)'в' || key == (unsigned char)'В') { nextX++; moved = true; } // <-- ЗДЕСЬ БЫЛ МИНУС, ТЕПЕРЬ ПЛЮС!
         else if (key == 'q' || key == 'Q' || key == (unsigned char)'й' || key == (unsigned char)'Й') { isRunning = false; return; }
     }
 
     if (!moved) return;
+
     logMsg = "";
 
     if (tryChangeRoom(nextX, nextY)) return;
@@ -387,6 +427,7 @@ void Game::processInput() {
     player.y = nextY;
 
     checkInteractions();
+
     if (player.hp > 0 && !player.hasWon) {
         applyDebuffs();
     }
@@ -398,7 +439,7 @@ void Game::run() {
         processInput();
     }
 
-    system("cls");
+    clearScreen();
     if (player.hasWon) {
         cout << "\n=================================================================\n";
         cout << "  ПОБЕДА! ВЫ ОВЛАДЕЛИ МАГИЕЙ И ПОВЕРГЛИ ДРЕВНЕГО АРХИДЕМОНА!     \n";
