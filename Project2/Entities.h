@@ -3,7 +3,7 @@
 
 // Идентификаторы комнат
 enum RoomID { HUB = 0, RUINS = 1, SWAMP = 2, ICE = 3, FIRE = 4 };
-
+// Ветка feature-magic-system: система маны
 struct Monster {
     int x, y;
     int hp, maxHp;
