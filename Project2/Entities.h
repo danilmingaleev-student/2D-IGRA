@@ -1,7 +1,6 @@
 #pragma once
 #include <string>
 
-// Идентификаторы комнат
 enum RoomID { HUB = 0, RUINS = 1, SWAMP = 2, ICE = 3, FIRE = 4 };
 
 struct Monster {
@@ -15,8 +14,14 @@ struct Monster {
 struct Reward {
     int x, y;
     std::string name;
-    std::string itemType; // "mask", "coat", "amulet", "relic"
+    std::string itemType; 
     bool collected;
+};
+
+// Новый объект: Фонтан маны
+struct Fountain {
+    int x, y;
+    bool used = false;
 };
 
 struct Player {
@@ -24,19 +29,22 @@ struct Player {
     int y = 2;
     int hp = 100;
     int maxHp = 100;
-    int damage = 25;
+    
+    // Новая система Маны
+    int mp = 50;
+    int maxMp = 50;
+    
+    int damage = 20;
     int heals = 3;
     int healPower = 35;
     RoomID currentRoom = HUB;
 
-    // Реликвии для снятия печати
-    bool hasGasMask = false;     // Руины
-    bool hasCoat = false;        // Топи
-    bool hasFireAmulet = false;  // Лед
-    bool hasDragonRelic = false; // Огонь
+    bool hasGasMask = false;     
+    bool hasCoat = false;        
+    bool hasFireAmulet = false;  
+    bool hasDragonRelic = false; 
     bool hasWon = false;
 
-    // Проверка, собраны ли все 4 реликвии
     bool hasAllRelics() const {
         return hasGasMask && hasCoat && hasFireAmulet && hasDragonRelic;
     }
