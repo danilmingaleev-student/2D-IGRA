@@ -10,4 +10,5 @@ struct Room {
     int debuffDamage;
     std::vector<Monster> monsters;
     Reward reward;
+    Fountain fountain; // Фонтан восстановления маны
 };
