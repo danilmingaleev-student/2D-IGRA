@@ -103,7 +103,7 @@ void Game::checkInteractions() {
 }
 
 void Game::applyDebuffs() {}
-
+// Добавлена система маны и заклинание Огненный шар
 void Game::processInput() {
     int key = _getch();
     int nextX = player.x, nextY = player.y;
